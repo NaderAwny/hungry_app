@@ -6,19 +6,24 @@ import 'package:hungry/shared/costom_Buttom.dart';
 import 'package:hungry/shared/custom_text.dart';
 
 class CartWidet extends StatelessWidget {
+  final String imageCart;
+  final String titleCart;
+  final String desc;
+  final Function()? add;
+  final Function()? minus;
+  final int counter;
+  final Function()? remove;
 
-final String imageCart;
-final String titleCart;
-final String  desc; 
-final Function()? add;
-final Function()? minus;
-final int counter;
-
-
-
-
-
-  const CartWidet({super.key, required this.imageCart, required this.titleCart, required this.desc, this.add, this.minus, required this.counter});
+  const CartWidet({
+    super.key,
+    required this.imageCart,
+    required this.titleCart,
+    required this.desc,
+    this.add,
+    this.minus,
+    required this.counter,
+    this.remove,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +40,7 @@ final int counter;
               crossAxisAlignment: CrossAxisAlignment.start,
 
               children: [
-                Image.asset(imageCart, width: 90),
+                Image.network(imageCart, width: 90),
 
                 CustomText(text: titleCart, fontWeight: FontWeight.w600),
                 CustomText(
@@ -82,9 +87,9 @@ final int counter;
                 Gap(30),
                 CostomButtom(
                   butoomName: 'Remove',
-                  onTap: () {},
+                  onTap: remove,
                   hight: 38,
-                  weight: 120,
+                  weight: 110,
                   color: AppColors.primaryColor,
                 ),
               ],

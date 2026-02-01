@@ -1,17 +1,64 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:hungry/core/constants/app_colors.dart';
+import 'package:hungry/core/network/api_error.dart';
+import 'package:hungry/features/auth/data/auth_repo.dart';
 import 'package:hungry/features/auth/view/login_view.dart';
+import 'package:hungry/features/auth/widget/custom_Snackpar.dart';
 import 'package:hungry/features/auth/widget/custom_buttom.dart';
 import 'package:hungry/shared/custom_text.dart';
 import 'package:hungry/shared/custom_text_filed.dart';
 
-class SignUpView extends StatelessWidget {
+class SignUpView extends StatefulWidget {
+  @override
+  State<SignUpView> createState() => _SignUpViewState();
+}
+
+class _SignUpViewState extends State<SignUpView> {
   final TextEditingController namelcontroller = TextEditingController();
+
   final TextEditingController _emailcontroller = TextEditingController();
+
   final TextEditingController _paswwordcontroller = TextEditingController();
 
   final GlobalKey<FormState> _formkey = GlobalKey<FormState>();
+
+  bool isloading = false;
+  AuthRepo authrepo = AuthRepo();
+  Future<void> register() async {
+    if (_formkey.currentState!.validate()) {
+      setState(() {
+        isloading = true;
+      });
+
+      try {
+        await authrepo.register(
+          namelcontroller.text.trim(),
+          _emailcontroller.text.trim(),
+          _paswwordcontroller.text.trim(),
+        );
+
+        setState(() {
+          isloading = false;
+        });
+      } catch (e) {
+        setState(() {
+          isloading = false;
+        });
+        String errorMsg = "Unhandled error during login";
+
+        if (e is ApiError) {
+          errorMsg = e.message; // ✅ خُد الرسالة من داخل ApiError
+        } else {
+          errorMsg = e.toString();
+        }
+
+        ScaffoldMessenger.of(context).showSnackBar(customsnack(errorMsg));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -82,21 +129,20 @@ class SignUpView extends StatelessWidget {
                           ),
 
                           Gap(20),
-                          CustomButtom(
-                            text: 'Sign up',
-                            colorstext: Colors.white,
-                            function: () {
-                              if (_formkey.currentState!.validate())
-                                print('sucfful register');
-                            },
-                          ),
+                          isloading
+                              ? CupertinoActivityIndicator(color: Colors.white)
+                              : CustomButtom(
+                                  text: 'Sign up',
+                                  colorstext: Colors.white,
+                                  function: () => register(),
+                                ),
                           Gap(12),
                           CustomButtom(
                             color: Colors.white,
                             colorstext: AppColors.primaryColor,
                             text: 'Go To Login ?',
                             function: () {
-                              Navigator.push(
+                              Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) => LoginView(),

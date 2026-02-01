@@ -8,6 +8,7 @@ class CostomButtom extends StatelessWidget {
   final double weight;
   final Function()? onTap;
   final Color color;
+  final double?Radius;
   CostomButtom({
     super.key,
     required this.butoomName,
@@ -15,6 +16,7 @@ class CostomButtom extends StatelessWidget {
     required this.hight,
     required this.weight,
      required this.color,
+     this.Radius,
   });
 
   @override
@@ -28,7 +30,7 @@ class CostomButtom extends StatelessWidget {
           width: weight,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(Radius??16),
           ),
           child: Center(
             child: CustomText(

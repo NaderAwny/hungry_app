@@ -6,8 +6,14 @@ import 'package:hungry/shared/custom_text.dart';
 class SpiceSlider extends StatefulWidget {
   final double value;
   final ValueChanged<double> onChanged;
+  final String? imagedeatils;
 
-  const SpiceSlider({super.key, required this.value, required this.onChanged});
+  SpiceSlider({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.imagedeatils,
+  });
 
   @override
   State<SpiceSlider> createState() => _SpiceSliderState();
@@ -18,7 +24,8 @@ class _SpiceSliderState extends State<SpiceSlider> {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Image.asset('assets/deatlis/deatlis.png', height: 250),
+        if (widget.imagedeatils != null)
+          Image.network(widget.imagedeatils!, height: 150),
         Spacer(),
 
         Column(
@@ -35,8 +42,8 @@ class _SpiceSliderState extends State<SpiceSlider> {
               activeColor: AppColors.primaryColor,
               onChanged: widget.onChanged,
             ),
-          
-          Row(
+
+            Row(
               mainAxisSize: MainAxisSize.max,
               children: [
                 CustomText(text: ' 🥶 '),
@@ -44,9 +51,6 @@ class _SpiceSliderState extends State<SpiceSlider> {
                 CustomText(text: ' 🌶 '),
               ],
             ),
-         
-         
-         
           ],
         ),
       ],

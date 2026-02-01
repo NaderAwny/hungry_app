@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:hungry/core/constants/app_colors.dart';
-import 'package:hungry/features/product/views/productViewsDetalis.dart';
 import 'package:hungry/shared/custom_text.dart';
 
 class CartItem extends StatelessWidget {
@@ -10,23 +9,20 @@ class CartItem extends StatelessWidget {
   final String title;
   final String descrabtion;
   final String rating;
+  final VoidCallback onTap;
   const CartItem({
     super.key,
     required this.image,
     required this.title,
     required this.descrabtion,
     required this.rating,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => productDetalis()),
-        );
-      },
+      onTap: onTap,
       child: Card(
         color: Colors.white,
         child: Padding(
@@ -34,7 +30,7 @@ class CartItem extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Image.asset('$image', width: 120),
+              Image.network('$image', width: 110),
 
               Gap(10),
               CustomText(text: '$title', fontWeight: FontWeight.bold),

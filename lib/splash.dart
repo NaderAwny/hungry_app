@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:hungry/core/constants/app_colors.dart';
+import 'package:hungry/features/auth/data/auth_repo.dart';
 import 'package:hungry/features/auth/view/login_view.dart';
 import 'package:hungry/root.dart';
 
@@ -16,41 +19,39 @@ class _SplashViewState extends State<SplashView>
   late Animation<double> _scaleAnimation;
   late Animation<Offset> _slideAnimation;
 
+  final AuthRepo authRepo = AuthRepo();
+  bool _hasNavigated = false;
+
   @override
   void initState() {
     super.initState();
 
     // ✅ أنيميشن كنترولر مدته 2.5 ثانية بس (خفيف جدًا)
-    _controller =
-        AnimationController(vsync: this, duration: const Duration(seconds: 2));
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    );
 
     // ✅ أنيميشن الشفافية
-    _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeIn),
-    );
+    _fadeAnimation = Tween<double>(
+      begin: 0,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
 
     // ✅ أنيميشن التكبير
-    _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 0.8,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
 
     // ✅ أنيميشن تحريك الصورة التحتانية لفوق
     _slideAnimation = Tween<Offset>(
       begin: const Offset(0, 0.3),
       end: Offset.zero,
-    ).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
 
     _controller.forward(); // نبدأ الأنيميشن
-
-    // ✅ بعد 3 ثواني نروح على الصفحة الرئيسية
-    Future.delayed(const Duration(seconds: 3), () {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => LoginView()),
-      );
-    });
+    _bootstrap();
   }
 
   @override
@@ -96,7 +97,44 @@ class _SplashViewState extends State<SplashView>
             ),
           ],
         ),
-     ),
-);
-}
+      ),
+    );
+  }
+
+  Future<void> _bootstrap() async {
+    try {
+      await Future.delayed(const Duration(milliseconds: 1200));
+      await _checkLogin().timeout(const Duration(seconds: 8));
+    } on TimeoutException catch (e) {
+      debugPrint('Auto login timeout: $e');
+      if (mounted) {
+        _navigateTo(LoginView());
+      }
+    } catch (e) {
+      debugPrint('Auto login failed: $e');
+      if (mounted) {
+        _navigateTo(LoginView());
+      }
+    }
+  }
+
+  Future<void> _checkLogin() async {
+    final user = await authRepo.Autologin();
+    if (!mounted) return;
+
+    if (user != null) {
+      _navigateTo(Root());
+    } else {
+      _navigateTo(LoginView());
+    }
+  }
+
+  void _navigateTo(Widget destination) {
+    if (_hasNavigated || !mounted) return;
+    _hasNavigated = true;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => destination),
+    );
+  }
 }

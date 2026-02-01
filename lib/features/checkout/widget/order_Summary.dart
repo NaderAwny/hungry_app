@@ -5,26 +5,26 @@ class OrderSummary extends StatelessWidget {
   final Color? color;
   final FontWeight? fontWeight;
   final double? fontSize;
-  
-  final double? price;
-  
- bool san=true;
-  
+
+  final String? price;
+
+  bool san = true;
+
   final FontWeight? fontWeight2;
-  
+
   final double? fontSize2;
-final int ?time;
-   OrderSummary({
+  final int? time;
+  OrderSummary({
     super.key,
     required this.text,
     this.color,
     this.fontWeight,
     this.fontSize,
-   this.price,
-required this.san,
+    this.price,
+    required this.san,
     this.fontWeight2,
     this.fontSize2,
-    this.time
+    this.time,
   });
 
   @override
@@ -42,7 +42,7 @@ required this.san,
         Spacer(),
 
         Text(
-         '${san?'$price\$':'$time min'}',
+          '${san ? '$price\$' : '$time min'}',
           style: TextStyle(
             fontSize: fontSize2,
             color: color,

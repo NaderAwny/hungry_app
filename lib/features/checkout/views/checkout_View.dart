@@ -2,20 +2,43 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:hungry/core/constants/app_colors.dart';
-import 'package:hungry/features/auth/widget/custom_buttom.dart';
+import 'package:hungry/features/auth/data/auth_model.dart';
+import 'package:hungry/features/auth/data/auth_repo.dart';
+
 import 'package:hungry/features/checkout/widget/order_Detalis.dart';
-import 'package:hungry/features/checkout/widget/order_Summary.dart';
-import 'package:hungry/features/checkout/widget/success.dart';
+
 import 'package:hungry/shared/costom_Buttom.dart';
 import 'package:hungry/shared/custom_text.dart';
+import 'package:shimmer/shimmer.dart';
 
+// ignore: must_be_immutable
 class CheckoutView extends StatefulWidget {
+  String totalprice;
+  CheckoutView({required this.totalprice});
+
   @override
   State<CheckoutView> createState() => _CheckoutViewState();
 }
 
 class _CheckoutViewState extends State<CheckoutView> {
   String selectedMethod = 'Cash';
+  AuthRepo authRepo = AuthRepo();
+
+  UserModel? usermodel;
+
+  Future<void> getdata() async {
+    final user = await authRepo.getprofileData();
+    setState(() {
+      usermodel = user;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    getdata();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -33,7 +56,7 @@ class _CheckoutViewState extends State<CheckoutView> {
             crossAxisAlignment: CrossAxisAlignment.start,
 
             children: [
-              OrderDetalis(),
+              OrderDetalis(totalprice: widget.totalprice),
               Gap(50),
               CustomText(
                 text: 'Payment methods',
@@ -76,50 +99,73 @@ class _CheckoutViewState extends State<CheckoutView> {
 
               Gap(10),
               //visa
-              ListTile(
-                onTap: () {
-                  setState(() {
-                    selectedMethod = 'visa';
-                  });
-                },
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadiusGeometry.circular(14),
-                ),
-                tileColor: Colors.blue.shade900,
-                minTileHeight: 60,
-                leading: Image.asset('assets/visa/visawhite.png', width: 50),
-                title: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CustomText(
-                      text: 'Debit card',
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
+              usermodel?.visa == null
+                  ? SizedBox(
+                      width: 200.0,
+                      height: 100.0,
+                      child: Shimmer.fromColors(
+                        baseColor: Colors.red,
+                        highlightColor: Colors.yellow,
+                        child: Center(
+                          child: Text(
+                            'Visa',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 40.0,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  : ListTile(
+                      onTap: () {
+                        setState(() {
+                          selectedMethod = 'visa';
+                        });
+                      },
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadiusGeometry.circular(14),
+                      ),
+                      tileColor: Colors.blue.shade900,
+                      minTileHeight: 60,
+                      leading: Image.asset(
+                        'assets/visa/visawhite.png',
+                        width: 50,
+                      ),
+                      title: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CustomText(
+                            text: 'Debit card',
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
 
-                    CustomText(
-                      text: '3566 **** **** 0505',
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ],
-                ),
+                          CustomText(
+                            // ignore: dead_code
+                            text: '${usermodel?.visa ?? '**** **** **** ****'}',
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ],
+                      ),
 
-                trailing: Radio<String>(
-                  activeColor: Colors.white,
-                  value: 'visa',
-                  // ignore: deprecated_member_use
-                  groupValue: selectedMethod,
-                  // ignore: deprecated_member_use
-                  onChanged: (v) {
-                    setState(() {
-                      selectedMethod = v!;
-                    });
-                  },
-                ),
-              ),
+                      trailing: Radio<String>(
+                        activeColor: Colors.white,
+                        value: 'visa',
+                        // ignore: deprecated_member_use
+                        groupValue: selectedMethod,
+                        // ignore: deprecated_member_use
+                        onChanged: (v) {
+                          setState(() {
+                            selectedMethod = v!;
+                          });
+                        },
+                      ),
+                    ),
               Gap(5),
               Row(
                 children: [
@@ -167,15 +213,16 @@ class _CheckoutViewState extends State<CheckoutView> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
-                  CustomText(
+                children: [
+                  const CustomText(
                     text: 'Total',
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
                   ),
                   //  Gap(5),
                   CustomText(
-                    text: '\$18.9',
+                    text: ((double.parse(widget.totalprice) + 3.5 + 40)
+                        .toStringAsFixed(2)),
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                   ),
